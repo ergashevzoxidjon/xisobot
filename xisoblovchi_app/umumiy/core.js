@@ -1027,7 +1027,11 @@
         }
 
         let maxsusBolim = isDigital || isOfset || isQogoz || isPoligrafiya || isBloknot || isPapka || isKalendar || isKubarik || isPaket || isVaraqli || isOtkritka || isDiplom || isKatalog || isStiker || isVizitka || isTextile || isReklamaStend || isTablichka || isStend || isBayroq;
-        document.getElementById('adminModelAddForm').style.display = maxsusBolim ? 'none' : 'block';
+        // Baner, Orakal, Setka orakal, Tumanka va Xolstda model tushunchasi yo'q: faqat tan narxi va
+        // qo'shimcha xizmatlar jadvali bor (suvenir.js → renderAdminPensTable), "Yangi Model Qo'shish"
+        // formasi ularga kerak emas (2026-11-23, foydalanuvchi so'rovi).
+        let modelFormsiz = reklamaBanTypes.includes(key);
+        document.getElementById('adminModelAddForm').style.display = (maxsusBolim || modelFormsiz) ? 'none' : 'block';
         document.getElementById('adminModelTableCard').style.display = maxsusBolim ? 'none' : 'block';
 
         if (isBayroq) {
@@ -1115,9 +1119,11 @@
             return;
         }
 
-        document.getElementById('tableListTitle').innerText = `📋 ${name} Bazasidagi Modellar Ro'yxati`;
-
         let isSouvenir = souvenirKeys.includes(key);
+        // Modelsiz mahsulotlarda (Baner va h.k.) jadvalda faqat narxlar turadi
+        document.getElementById('tableListTitle').innerText = isSouvenir
+            ? `📋 ${name} Bazasidagi Modellar Ro'yxati`
+            : `📋 ${name} — Narxlar`;
         document.getElementById('souvenirFieldsRow').style.display = isSouvenir ? 'grid' : 'none';
         document.getElementById('colorsBox').style.display = isSouvenir ? 'block' : 'none';
         document.getElementById('lentaBox').style.display = (key === 'beyjik') ? 'block' : 'none';

@@ -140,14 +140,13 @@
             let basePrice = defaultPrices[currentManagingProduct] || 0;
             let rows = `
                 <tr>
-                    <td>-</td>
                     <td><strong>STANDART</strong></td>
-                    <td style="font-weight:600;">Asosiy Mahsulot Tan Narxi</td>
-                    <td style="font-weight:700; color:var(--primary);">${basePrice.toLocaleString()} so'm</td>
+                    <td class="narx-nomi">Asosiy Mahsulot Tan Narxi</td>
+                    <td class="narx-summa">${basePrice.toLocaleString()} so'm</td>
                     <td><span class="badge badge-uv">Standart Kalkulyatsiya</span></td>
                     <td>
                         <div class="action-btns">
-                            <button class="btn btn-warning" style="height:32px; padding:0 12px; font-size:0.78rem;" onclick="editBasePrice()">✏️ Narxni O'zgartirish</button>
+                            <button class="btn btn-warning btn-matn" onclick="editBasePrice()">✏️ Narxni o'zgartirish</button>
                         </div>
                     </td>
                 </tr>
@@ -163,14 +162,13 @@
                 ].filter(r => !r.faqat || r.faqat === currentManagingProduct);
                 rows += extraRows.map(r => `
                     <tr>
-                        <td>-</td>
                         <td><strong>QO'SHIMCHA</strong></td>
-                        <td style="font-weight:600;">${r.label}</td>
-                        <td style="font-weight:700; color:var(--primary);">${(reklamaExtraPrices[r.field] || 0).toLocaleString()} so'm</td>
+                        <td class="narx-nomi">${r.label}</td>
+                        <td class="narx-summa">${(reklamaExtraPrices[r.field] || 0).toLocaleString()} so'm</td>
                         <td><span class="badge badge-uv">Qo'shimcha xizmat</span></td>
                         <td>
                             <div class="action-btns">
-                                <button class="btn btn-warning" style="height:32px; padding:0 12px; font-size:0.78rem;" onclick="editReklamaExtraPrice('${r.field}')">✏️ Narxni O'zgartirish</button>
+                                <button class="btn btn-warning btn-matn" onclick="editReklamaExtraPrice('${r.field}')">✏️ Narxni o'zgartirish</button>
                             </div>
                         </td>
                     </tr>

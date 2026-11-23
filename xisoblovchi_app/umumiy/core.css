@@ -861,6 +861,14 @@ input[type="color"]::-moz-color-swatch { border: 1.5px solid rgba(0,0,0,0.15); b
 }
 .admin-table td input:focus { border-color: var(--primary); }
 .admin-table .action-btns .btn { height: 30px; width: 30px; padding: 0; font-size: 0.85rem; flex-shrink: 0; }
+/* Matnli tugma (masalan «Narxni o'zgartirish») ikonka tugma qoidasidan ajratiladi — 30px ga siqilib qirqilmasin */
+.admin-table .action-btns .btn.btn-matn { width: auto; height: 34px; padding: 0 14px; font-size: 0.8rem; white-space: nowrap; }
+/* Narx qatorlari jadvali (Baner va h.k.): ustunlar ustma-ust tushmasin, summa bir qatorda */
+.admin-table-narx { min-width: 960px; }   /* 680px — qat'iy ustunlar, qolgani «Nomi» ga */
+.admin-table-narx td:first-child { white-space: nowrap; font-size: 0.78rem; letter-spacing: 0.3px; }
+.admin-table-narx .narx-nomi { font-weight: 600; }
+.admin-table-narx .narx-summa { font-weight: 700; color: var(--primary); white-space: nowrap; }
+.model-list-count:empty { display: none; }
 .admin-table tbody tr:hover { background: #faf9f4; }
 
 .thumb-box {
