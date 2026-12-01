@@ -1023,8 +1023,10 @@
     function renderPensList(activeDb) {
         const grid = document.getElementById('penGrid');
         if (!grid) return;
-        grid.innerHTML = activeDb.map(pen => `
-            <div class="pen-card ${selectedPen && selectedPen.id === pen.id ? 'active' : ''}" id="pen-card-${pen.id}" onclick="selectPenModel('${pen.id}')">
+        // Model ro'yxat TARTIBI (indeks) bo'yicha tanlanadi, ID bo'yicha emas: admin bir nechta modelga bir xil ID
+        // (masalan hammasiga "Yejidnevnik") yozgan bo'lishi mumkin — ID bo'yicha qidirilsa doim birinchi model tanlanardi.
+        grid.innerHTML = activeDb.map((pen, i) => `
+            <div class="pen-card ${selectedPen === pen ? 'active' : ''}" id="pen-card-${i}" onclick="selectPenModel(${i})">
                 <img src="${pen.image}" alt="${pen.name}" onerror="this.src='${placeholderImg('No Img', 100, 75)}'">
                 <span class="pen-id">${pen.id}</span>
                 <span class="pen-name" title="${pen.name}">${pen.name}</span>
@@ -1032,9 +1034,9 @@
         `).join('');
     }
 
-    function selectPenModel(penId) {
+    function selectPenModel(index) {
         let activeDb = pensDatabase[activeProductType] || [];
-        selectedPen = activeDb.find(p => p.id === penId);
+        selectedPen = activeDb[index];
         if (!selectedPen) return;
 
         let penPrintScheme = printTypeSchemes[activeProductType];
@@ -1061,7 +1063,7 @@
         }
 
         document.querySelectorAll('.pen-card').forEach(c => c.classList.remove('active'));
-        document.getElementById(`pen-card-${penId}`)?.classList.add('active');
+        document.getElementById(`pen-card-${index}`)?.classList.add('active');
         selectedColor = null;
         selectedLenta = null;
         renderPrintOptions();
