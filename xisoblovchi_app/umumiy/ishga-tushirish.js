@@ -18,14 +18,41 @@
 
 // Brauzer parol menejeri saqlangan login nomini (masalan "manager5") qidiruv maydoniga o'zi yozib qo'yishi mumkin —
 // shunda hamma mahsulot yashirinib, "Hech narsa topilmadi" chiqadi. Foydalanuvchi o'zi yozmagan matnni tozalaymiz.
+// Brauzer buni sahifa ochilganda ham, mahsulotdan bosh ekranga QAYTGANDA ham qilishi mumkin (ekran yashirilib-ko'rsatilganda
+// maydon qayta to'ldiriladi) — shuning uchun: (1) maydon bosilmaguncha readonly (autofill readonly maydonga yozmaydi),
+// (2) klaviaturadan yozilmagan har qanday matn input hodisasida, ekran almashganda va sahifa qaytganda tozalanadi.
 (function () {
+    const q = document.getElementById('searchInput');
+    if (!q) return;
+    let yozilgan = '';        // foydalanuvchining o'zi yozgan oxirgi matn
+    let yozmoqda = false;     // klaviatura/qo'yish hodisasi hozirgina bo'ldimi
+    const yangila = () => { if (typeof filterProducts === 'function') filterProducts(); };
+
     const tozala = () => {
-        const q = document.getElementById('searchInput');
-        if (!q || !q.value || document.activeElement === q) return;
-        q.value = '';
-        if (typeof filterProducts === 'function') filterProducts();
+        if (q.value && q.value !== yozilgan) { q.value = ''; yozilgan = ''; yangila(); }
     };
-    [0, 300, 1000, 2500].forEach(ms => setTimeout(tozala, ms));
+    const himoya = () => { if (document.activeElement !== q) q.readOnly = true; };
+
+    q.readOnly = true;
+    ['focus', 'pointerdown', 'touchstart'].forEach(h => q.addEventListener(h, () => { q.readOnly = false; }, { passive: true }));
+    q.addEventListener('blur', himoya);
+    ['keydown', 'beforeinput', 'paste', 'cut', 'drop'].forEach(h => q.addEventListener(h, () => { yozmoqda = true; }));
+    q.addEventListener('input', () => {
+        if (yozmoqda || !q.value) { yozilgan = q.value; yozmoqda = false; }   // bo'sh qiymat (✕ tugmasi) — doim to'g'ri
+        else tozala();                                                         // klaviaturasiz o'zgargan — autofill
+    });
+
+    const keyin = () => { himoya(); [0, 150, 600, 1500].forEach(ms => setTimeout(tozala, ms)); };
+    keyin();
+    [1000, 2500].forEach(ms => setTimeout(tozala, ms));
+    window.addEventListener('pageshow', keyin);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) keyin(); });
+
+    // bosh ekran yashirilib/ko'rsatilsa (mahsulotga kirib, qaytganda) — qayta tekshiramiz
+    const ekran = document.getElementById('selectionScreen');
+    if (ekran && window.MutationObserver) {
+        new MutationObserver(keyin).observe(ekran, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
 })();
 
 // ====================== PWA: oflayn ishlash va telefonga o'rnatish ======================
