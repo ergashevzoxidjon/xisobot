@@ -238,7 +238,7 @@ order = SimpleNamespace(
     creator=user, payments=[payment], is_overdue=False, days_left=5,
     version=1, is_deleted=False, deleted_at=None, files=[order_file],
     items=[item_a, item_b], items_summary="Vizitka +1 ta",
-    expenses=[order_expense], expenses_total=Decimal("129000.00"),
+    expenses=[order_expense], expenses_total=Decimal("129000.00"), expenses_complete=True,
     direct_expenses=Decimal("12000.00"), stock_cost=Decimal("117000.00"),
     materials_used=[], profit=Decimal("-79000.00"), cancel_reason=None,
 )
@@ -252,7 +252,7 @@ overdue_order = SimpleNamespace(
     creator=user, payments=[], is_overdue=True, days_left=-3,
     version=1, is_deleted=False, deleted_at=None, files=[],
     items=[], items_summary="Banner",
-    expenses=[], expenses_total=Decimal("0.00"),
+    expenses=[], expenses_total=Decimal("0.00"), expenses_complete=False,
     direct_expenses=Decimal("0.00"), stock_cost=Decimal("0.00"),
     materials_used=[], profit=Decimal("500000.00"), cancel_reason=None,
 )
@@ -699,7 +699,7 @@ prepaid_order = SimpleNamespace(
     payments=[payment], is_overdue=False, days_left=None,
     version=1, is_deleted=False, deleted_at=None, files=[],
     items=[item_a], items_summary="Banner",
-    expenses=[], expenses_total=Decimal("0.00"),
+    expenses=[], expenses_total=Decimal("0.00"), expenses_complete=False,
     direct_expenses=Decimal("0.00"), stock_cost=Decimal("0.00"),
     materials_used=[], profit=Decimal("70000.00"), cancel_reason=None,
 )

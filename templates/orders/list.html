@@ -104,9 +104,13 @@
   <td><span class="badge bg-{{ o.payment_status|payment_color }}">{{ o.payment_status }}</span></td>
   {% if has_perm('expenses.view') %}
   <td>
-    {% if o.expenses_total > 0 %}
+    {% if o.expenses_total > 0 and o.expenses_complete %}
     <span class="badge bg-success-subtle text-success border border-success-subtle">
       <i class="bi bi-check-circle"></i> kiritilgan</span>
+    {% elif o.expenses_total > 0 %}
+    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"
+          title="Xarajat qisman kiritilgan — to'liq bo'lsa, xarajat formasida belgilang">
+      <i class="bi bi-hourglass-split"></i> qisman kiritilgan</span>
     {% else %}
     <span class="badge bg-light text-muted border">kiritilmagan</span>
     {% endif %}

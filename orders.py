@@ -342,6 +342,7 @@ def search_orders():
             "summary": o.items_summary,
             "total": money_str(o.total_price),
             "creator": o.creator.display_name if o.creator else "",
+            "expenses_complete": bool(o.expenses_complete),
         }
         for o in rows
     ])

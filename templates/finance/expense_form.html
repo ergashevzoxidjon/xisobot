@@ -10,6 +10,10 @@
 {% set posted_taxi_count = form.get('taxi_count', '1') if form and form.get is defined else '1' %}
 {% set posted_taxi_price = form.get('taxi_price', '') if form and form.get is defined else '' %}
 
+{# "To'liq kiritildi" belgisi: xato bo'lganda yuborilgani, aks holda buyurtmadagi hozirgi holat #}
+{% set posted_complete = (form.get('expenses_complete') == '1') if form and form.get is defined
+                         else (selected_order.expenses_complete if selected_order else false) %}
+
 {% set rows = [] %}
 {% if posted_descs or posted_prices %}
   {% for d in posted_descs %}
@@ -58,6 +62,13 @@
 .taxi-fields{ display:none; align-items:center; gap:.4rem; }
 .taxi-row.on .taxi-fields{ display:flex; }
 .taxi-note{ margin-left:auto; font-size:.75rem; color:#64748b; }
+
+/* Buyurtma xarajati to'liq / qisman belgisi */
+.complete-row{ display:flex; align-items:center; flex-wrap:wrap; gap:.4rem 1rem;
+  margin:0 0 1rem; padding:.7rem .9rem; border:1px dashed #cbd5e1; border-radius:10px; }
+.complete-row.on{ border-style:solid; border-color:#86efac; background:#f0fdf4; }
+.complete-note{ margin-left:auto; font-size:.78rem; color:#64748b; }
+.complete-row.on .complete-note{ color:#15803d; }
 </style>
 {% endblock %}
 
@@ -260,6 +271,18 @@
     <input type="date" class="form-control" name="date" style="max-width:240px"
            max="{{ today().isoformat() }}"
            value="{{ (expense.date.isoformat() if expense and expense.date else (src.date|default('', true) if src else '')) or today().isoformat() }}">
+  </div>
+
+  {# ---------------- BUYURTMA XARAJATI: TO'LIQMI YOKI QISMAN ---------------- #}
+  <div class="complete-row {% if posted_complete %}on{% endif %} {% if not selected_order %}d-none{% endif %}"
+       id="completeBlock">
+    <div class="form-check form-switch m-0">
+      <input class="form-check-input" type="checkbox" role="switch" name="expenses_complete"
+             value="1" id="expensesComplete" {% if posted_complete %}checked{% endif %}>
+      <label class="form-check-label fw-semibold" for="expensesComplete">
+        <i class="bi bi-check2-circle me-1"></i>Bu buyurtmaning barcha xarajati to'liq kiritildi</label>
+    </div>
+    <span class="complete-note" id="completeNote"></span>
   </div>
 
   <div class="sticky-actions">
@@ -946,12 +969,31 @@ const categoryBox = document.getElementById('categoryBox');
 const orderChip = document.getElementById('orderChip');
 let timer = null;
 
+/* "To'liq kiritildi" belgisi — faqat buyurtma tanlanganda ko'rinadi */
+const completeBlock = document.getElementById('completeBlock');
+const completeSwitch = document.getElementById('expensesComplete');
+const completeNote = document.getElementById('completeNote');
+
+function syncComplete() {
+  const hasOrder = !!orderId.value;
+  completeBlock.classList.toggle('d-none', !hasOrder);
+  completeBlock.classList.toggle('on', completeSwitch.checked);
+  completeSwitch.disabled = !hasOrder;   // buyurtmasiz (umumiy) xarajatda yuborilmaydi
+  completeNote.textContent = completeSwitch.checked
+    ? "Ro'yxatda «kiritilgan» deb ko'rinadi"
+    : "Belgilanmasa — «qisman kiritilgan»";
+}
+completeSwitch.addEventListener('change', syncComplete);
+syncComplete();
+
 function showPicked(order) {
   orderId.value = order.id;
   document.getElementById('pickedNumber').textContent = order.number;
   document.getElementById('pickedInfo').textContent =
     order.client + ' · ' + order.summary + ' · ' + order.total + " so'm" +
     (order.creator ? ' · kiritdi: ' + order.creator : '');
+  completeSwitch.checked = !!order.expenses_complete;   // buyurtmadagi hozirgi holat
+  syncComplete();
   picked.classList.remove('d-none');
   searchBox.classList.add('d-none');
   categoryBox.classList.add('d-none');   // buyurtma xarajatida turkum kerak emas
@@ -967,6 +1009,8 @@ function clearPicked() {
   picked.classList.add('d-none');
   searchBox.classList.remove('d-none');
   categoryBox.classList.remove('d-none');
+  completeSwitch.checked = false;
+  syncComplete();
   search.value = '';
   search.focus();
   orderChip.className = 'pick-chip muted ms-auto';

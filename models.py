@@ -380,6 +380,10 @@ class Order(db.Model):
     # oxir-oqibat to'lovsiz atkaz bo'lib qolishi mumkin — shu holatlarda
     # sabab yozilishi shart bo'lsin.
     cancel_reason = db.Column(db.Text)
+    # Xarajat formasi pastida "To'liq kiritildi" belgilansa True (2026-12-01,
+    # foydalanuvchi qarori). Xarajat bor-u belgilanmagan bo'lsa ro'yxatda
+    # "qisman kiritilgan" ko'rinadi.
+    expenses_complete = db.Column(db.Boolean, default=False, nullable=False)
 
     creator = db.relationship("User", foreign_keys=[created_by])
     payments = db.relationship(

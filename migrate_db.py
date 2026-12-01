@@ -540,6 +540,12 @@ def main():
         # --- v23: harakatlar jurnalida eski/yangi qiymatlar (2026-11-17) ---
         widen_audit_detail()
 
+        # --- v24: buyurtma xarajati "to'liq" yoki "qisman" kiritilgani belgisi
+        # (2026-12-01). Eski buyurtmalarda False — ya'ni xarajati bor bo'lsa
+        # "qisman kiritilgan" ko'rinadi, kerak bo'lsa xarajat formasida
+        # "to'liq" deb belgilanadi. ---
+        add_column("order", "expenses_complete BOOLEAN DEFAULT 0 NOT NULL", "expenses_complete")
+
         migrate_paid_amount()
         ensure_upload_folder(app)
 

@@ -412,6 +412,9 @@ def new_expense():
             record_taxi(taxi, order, exp_date)
             total += taxi["amount"]
 
+        if order:
+            order.expenses_complete = request.form.get("expenses_complete") == "1"
+
         if not commit_once("expense", order.id if order else None):
             flash_duplicate()
             if order:
@@ -498,6 +501,8 @@ def edit_expense(expense_id):
         e.amount = rows[0]["amount"]
         e.description = rows[0]["description"]
         e.date = exp_date
+        if order:
+            order.expenses_complete = request.form.get("expenses_complete") == "1"
 
         after = {"category": e.category, "amount": e.amount,
                  "description": e.description, "date": e.date, "order_id": e.order_id}
